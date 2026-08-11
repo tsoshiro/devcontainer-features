@@ -1,0 +1,21 @@
+{
+  "id": "claude-egress-firewall",
+  "version": "1.0.0",
+  "name": "Claude Code egress firewall",
+  "description": "外向き通信を許可ドメインだけに絞る。DNS もコンテナの resolver 宛だけに制限し (宛先無制限だと allowlist を迂回できる)、設定後に遮断側・許可側の両方を実測して検証する。検証に失敗したら非 0 で終了する fail closed。",
+  "documentationURL": "https://github.com/tsoshiro/devcontainer-features/tree/main/src/claude-egress-firewall",
+  "options": {
+    "extraDomains": {
+      "type": "string",
+      "default": "",
+      "description": "既定の allowlist に加えて許可するドメイン。カンマ区切り (例: registry.npmjs.org,pypi.org)。"
+    },
+    "includeGithub": {
+      "type": "boolean",
+      "default": true,
+      "description": "GitHub 関連ドメイン (github.com, api.github.com, *.githubusercontent.com ほか) を許可する。gh でコンテナ内から PR を作る場合は必要。"
+    }
+  },
+  "capAdd": ["NET_ADMIN", "NET_RAW"],
+  "postStartCommand": "if [ \"${SKIP_FIREWALL:-0}\" != \"1\" ]; then sudo /usr/local/bin/init-firewall.sh; else echo '[init-firewall] SKIP_FIREWALL=1 のためスキップ' >&2; fi"
+}

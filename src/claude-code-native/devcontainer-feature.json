@@ -1,0 +1,19 @@
+{
+  "id": "claude-code-native",
+  "version": "1.0.0",
+  "name": "Claude Code (native installer)",
+  "description": "公式ネイティブインストーラーで Claude Code CLI を入れる。npm に依存しないので、egress を絞ったコンテナで npm レジストリを allowlist に足さずに済む。以降は Claude Code 自身が downloads.claude.ai から自動更新する。",
+  "documentationURL": "https://github.com/tsoshiro/devcontainer-features/tree/main/src/claude-code-native",
+  "options": {
+    "configDir": {
+      "type": "string",
+      "default": "",
+      "description": "CLAUDE_CONFIG_DIR に設定するパス。~/.claude に named volume をマウントしている場合は同じパスを指定する。空なら設定しない。設定しないと ~/.claude.json (OAuth アカウント / MCP 設定 / プロジェクト信頼記録) が volume の外に残り、コンテナ再作成のたびにサインインが失われる。"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"]
+    }
+  }
+}
