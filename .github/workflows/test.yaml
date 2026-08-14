@@ -30,4 +30,13 @@ jobs:
         run: npm install -g @devcontainers/cli
 
       - name: "Testing '${{ matrix.features }}' against '${{ matrix.baseImage }}'"
-        run: devcontainer features test --skip-scenarios -f ${{ matrix.features }} -i ${{ matrix.baseImage }} .
+        run: |
+          set -o pipefail
+          if ! devcontainer features test --skip-scenarios -f ${{ matrix.features }} -i ${{ matrix.baseImage }} . 2>&1 | tee /tmp/test-output.txt; then
+            # この repo の開発は egress を絞った devcontainer から行うため、Actions の
+            # ログ本体 (results-receiver.actions.githubusercontent.com) を取得できない。
+            # 失敗の末尾を annotation として出しておくと、GitHub API から読める。
+            msg=$(tail -c 2000 /tmp/test-output.txt | sed 's/%/%25/g' | tr -d '\r' | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error::${msg}"
+            exit 1
+          fi
