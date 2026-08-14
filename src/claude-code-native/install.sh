@@ -47,8 +47,11 @@ PROFILE
 chmod 0644 /etc/profile.d/claude-code.sh
 
 if [ -n "$CONFIG_DIR" ]; then
-  # containerEnv は Feature から確実に指定できないため、profile 経由で設定する。
-  # devcontainer.json 側で containerEnv に書ける場合はそちらが確実。
+  # Feature メタデータの containerEnv は静的で、オプションの値を展開できない。
+  # そのため option 経由で渡されたパスは profile.d から export するしかない。
+  # 注意: ログインシェルでは、これが他所の containerEnv を上書きする。
+  # volume の管理ごと任せたい場合は claude-config-volume Feature を使い、
+  # configDir は空のままにすること (併用すると競合する)。
   cat >> /etc/profile.d/claude-code.sh <<PROFILE
 export CLAUDE_CONFIG_DIR="${CONFIG_DIR}"
 PROFILE

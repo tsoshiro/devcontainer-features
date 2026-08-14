@@ -6,7 +6,9 @@
 
 | Id | 型 | 既定値 | 説明 |
 | --- | --- | --- | --- |
-| `configDir` | string | `""` | `CLAUDE_CONFIG_DIR` に設定するパス。空なら設定しない。`devcontainer.json` の `containerEnv` で指定できる場合はそちらが確実 |
+| `configDir` | string | `""` | `CLAUDE_CONFIG_DIR` に設定するパス。空なら設定しない。**自分で `mounts` を書く場合だけ使う** |
+
+volume の用意ごと任せたいなら [`claude-config-volume`](../claude-config-volume) を併用し、`configDir` は空のままにする。両方を指定すると競合する（`configDir` は `/etc/profile.d` で export するので、ログインシェルでは `containerEnv` を上書きしてしまう）。
 
 ## 補足
 

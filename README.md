@@ -6,27 +6,41 @@ Claude Code を隔離されたコンテナで動かすための [Dev Container F
 | --- | --- |
 | [`claude-code-native`](./src/claude-code-native) | 公式ネイティブインストーラーで Claude Code CLI を入れる（npm 非依存） |
 | [`claude-egress-firewall`](./src/claude-egress-firewall) | 外向き通信を許可ドメインだけに絞り、効いていることを起動時に実測する |
+| [`claude-config-volume`](./src/claude-config-volume) | 設定とサインインを devcontainer ごとの named volume に永続化する |
 
 ## 使い方
+
+volume の管理ごと任せる場合。これだけでサインインが保持され、volume は repo ごとに分かれる。
 
 ```json
 {
   "image": "mcr.microsoft.com/devcontainers/base:debian",
   "features": {
     "ghcr.io/tsoshiro/devcontainer-features/claude-code-native:1": {},
+    "ghcr.io/tsoshiro/devcontainer-features/claude-config-volume:1": {},
     "ghcr.io/tsoshiro/devcontainer-features/claude-egress-firewall:1": {}
   },
-  "remoteUser": "vscode",
-  "mounts": [
-    "source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"
-  ],
-  "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
-  }
+  "remoteUser": "vscode"
 }
 ```
 
-`remoteUser` のホームディレクトリに合わせてパスを読み替えること。
+volume を自分で管理する場合は `claude-config-volume` を使わず、`configDir` にマウント先を指定する。`remoteUser` のホームに合わせてパスを読み替えること。
+
+```json
+{
+  "features": {
+    "ghcr.io/tsoshiro/devcontainer-features/claude-code-native:1": {
+      "configDir": "/home/node/.claude"
+    }
+  },
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+  "remoteUser": "node"
+}
+```
+
+**両方は併用しない。** `configDir` は `/etc/profile.d` で export するため、ログインシェルで `claude-config-volume` の `containerEnv` を上書きしてしまう。
 
 ### なぜ公式 Feature ではなくこれか
 
