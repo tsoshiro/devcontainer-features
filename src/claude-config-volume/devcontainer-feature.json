@@ -2,16 +2,16 @@
   "id": "claude-config-volume",
   "version": "1.0.0",
   "name": "Claude Code config volume",
-  "description": "Claude Code の設定 (認証情報 / MCP 設定 / プロジェクト信頼記録) を devcontainer ごとの named volume に永続化する。volume 名に ${devcontainerId} を含めるので repo ごとに分離される。取り込む側は mounts も CLAUDE_CONFIG_DIR も書かなくてよい。自分で volume を管理したい場合はこの Feature を使わず、claude-code-native の configDir オプションを使う。",
+  "description": "Claude Code の設定 (認証情報 / MCP 設定 / プロジェクト信頼記録) を devcontainer ごとの named volume に永続化する。volume 名に ${devcontainerId} を含めるので repo ごとに分離される。取り込む側は mounts も CLAUDE_CONFIG_DIR も書かなくてよい。remoteUser が vscode のイメージ専用。それ以外では claude-code-native の configDir オプションを使う。",
   "documentationURL": "https://github.com/tsoshiro/devcontainer-features/tree/main/src/claude-config-volume",
   "mounts": [
     {
       "source": "claude-code-config-${devcontainerId}",
-      "target": "/var/lib/claude-config",
+      "target": "/home/vscode/.claude",
       "type": "volume"
     }
   ],
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/var/lib/claude-config"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   }
 }

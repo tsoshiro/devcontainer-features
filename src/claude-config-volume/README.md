@@ -11,23 +11,34 @@ Claude Code の設定を devcontainer ごとの named volume に永続化する�
 
 オプションは無い。
 
+## 前提: `remoteUser` が `vscode` であること
+
+マウント先を `/home/vscode/.claude` に直書きしている。**それ以外のユーザーではビルド時に明示的にエラーになる**（`node` など）。その場合は [`claude-code-native`](../claude-code-native) の `configDir` オプションと自前の `mounts` を使う。
+
 ## 何をするか
 
 | | |
 | --- | --- |
-| mount | `claude-code-config-${devcontainerId}` → `/var/lib/claude-config` |
-| `containerEnv` | `CLAUDE_CONFIG_DIR=/var/lib/claude-config` |
-| install.sh | ディレクトリを作って `_REMOTE_USER` に chown、`~/.claude` をそこへの symlink にする |
+| mount | `claude-code-config-${devcontainerId}` → `/home/vscode/.claude` |
+| `containerEnv` | `CLAUDE_CONFIG_DIR=/home/vscode/.claude` |
+| install.sh | ディレクトリを 0700 で作り `_REMOTE_USER` に chown する |
 
-## なぜ `$HOME/.claude` ではなく固定パスか
+## なぜホーム配下でなければならないか
 
-Feature メタデータの `mounts` / `containerEnv` は**静的**で、オプションの値も `_REMOTE_USER` も展開できない（`${devcontainerId}` だけは `mounts` で使える）。`/home/vscode/.claude` と書くと `remoteUser` が `node` の環境で壊れるため、ユーザー名に依存しないパスにしてある。
+Feature メタデータの `mounts` / `containerEnv` は**静的**で、オプションの値も `_REMOTE_USER_HOME` も展開できない（`${devcontainerId}` だけは `mounts` で使える）。そのためパスの直書きは避けられない。
 
-`~/.claude` からは symlink を張るので、`CLAUDE_CONFIG_DIR` を見ずに `~/.claude` を決め打ちするコードも同じ volume に着地する。
+そのうえで **`/var/lib/...` のようなホーム外に置くと壊れる**。devcontainer CLI はホストとユーザー UID が食い違うとき remoteUser の UID を張り替えるが、その chown はホームフォルダにしか及ばない。
 
-## `claude-code-native` との順序
+```dockerfile
+# devcontainers/cli scripts/updateUID.Dockerfile
+chown -R $NEW_UID:$NEW_GID $HOME_FOLDER;
+```
 
-**指定しない。** どちらが先でも成立する — native が先なら install.sh が既存の `~/.claude` の中身を volume 側にコピーしてから symlink に差し替え、この Feature が先なら installer が symlink 越しに volume へ書く。
+ホーム外に置いた volume は古い UID 所有のまま残り、remoteUser が書けなくなる。ホーム配下なら、named volume が初回マウント時に**最終イメージの**内容と所有者を引き継ぐので、UID 張り替えの結果が自動的に反映される。
+
+## `claude-code-native` の順序
+
+**指定しない。** どちらが先でも成立する。
 
 `installsAfter` は使わないこと。名前に反して soft dependency ではなく、CLI が参照先を registry から解決しようとして、失敗すると throw する（`containerFeaturesOrder.ts`）。publish 前は必ず落ちる。
 
