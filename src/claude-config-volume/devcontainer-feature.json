@@ -13,8 +13,5 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/var/lib/claude-config"
-  },
-  "installsAfter": [
-    "ghcr.io/tsoshiro/devcontainer-features/claude-code-native"
-  ]
+  }
 }

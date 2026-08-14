@@ -25,6 +25,12 @@ Feature メタデータの `mounts` / `containerEnv` は**静的**で、オプ�
 
 `~/.claude` からは symlink を張るので、`CLAUDE_CONFIG_DIR` を見ずに `~/.claude` を決め打ちするコードも同じ volume に着地する。
 
+## `claude-code-native` との順序
+
+**指定しない。** どちらが先でも成立する — native が先なら install.sh が既存の `~/.claude` の中身を volume 側にコピーしてから symlink に差し替え、この Feature が先なら installer が symlink 越しに volume へ書く。
+
+`installsAfter` は使わないこと。名前に反して soft dependency ではなく、CLI が参照先を registry から解決しようとして、失敗すると throw する（`containerFeaturesOrder.ts`）。publish 前は必ず落ちる。
+
 ## なぜ volume を repo ごとに分けるか
 
 `${devcontainerId}` は workspace ごとに異なるので、volume も自動的に分かれる。1 つの volume を全 repo で共有すると、**ある repo の悪意あるコードから他 repo の資格情報・信頼記録まで読める**。
