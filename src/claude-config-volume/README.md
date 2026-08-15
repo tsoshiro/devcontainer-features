@@ -1,15 +1,15 @@
-# Claude Code config volume
 
-Claude Code の設定を devcontainer ごとの named volume に永続化する。取り込む側は `mounts` も `CLAUDE_CONFIG_DIR` も書かなくてよい。
+# Claude Code config volume (claude-config-volume)
+
+Claude Code の設定 (認証情報 / MCP 設定 / プロジェクト信頼記録) を devcontainer ごとの named volume に永続化する。volume 名に ${devcontainerId} を含めるので repo ごとに分離される。取り込む側は mounts も CLAUDE_CONFIG_DIR も書かなくてよい。remoteUser が vscode のイメージ専用。それ以外では claude-code-native の configDir オプションを使う。
+
+## Example Usage
 
 ```json
 "features": {
-  "ghcr.io/tsoshiro/devcontainer-features/claude-code-native:1": {},
-  "ghcr.io/tsoshiro/devcontainer-features/claude-config-volume:1": {}
+    "ghcr.io/tsoshiro/devcontainer-features/claude-config-volume:1": {}
 }
 ```
-
-オプションは無い。
 
 ## 前提: `remoteUser` が `vscode` であること
 
@@ -36,7 +36,7 @@ chown -R $NEW_UID:$NEW_GID $HOME_FOLDER;
 
 ホーム外に置いた volume は古い UID 所有のまま残り、remoteUser が書けなくなる。ホーム配下なら、named volume が初回マウント時に**最終イメージの**内容と所有者を引き継ぐので、UID 張り替えの結果が自動的に反映される。
 
-## `claude-code-native` の順序
+## `claude-code-native` との順序
 
 **指定しない。** どちらが先でも成立する。
 
@@ -50,9 +50,6 @@ chown -R $NEW_UID:$NEW_GID $HOME_FOLDER;
 
 **併用しないこと。** `configDir` は `/etc/profile.d` に `export CLAUDE_CONFIG_DIR` を書くので、ログインシェルではこの Feature の `containerEnv` を上書きしてしまう。
 
-- volume の管理を任せる → この Feature を使い、`configDir` は空のまま
-- 自分で `mounts` を書く → この Feature を使わず、`configDir` にそのパスを指定する
-
 ## 既存環境から移行する場合
 
 適用後の初回起動で **1 回だけ再ログインが発生する**。volume 側に `.claude.json` がまだ無いため。避けたい場合は適用前にコピーしておく。
@@ -60,3 +57,7 @@ chown -R $NEW_UID:$NEW_GID $HOME_FOLDER;
 ```bash
 cp ~/.claude.json ~/.claude/.claude.json
 ```
+
+---
+
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/tsoshiro/devcontainer-features/blob/main/src/claude-config-volume/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._

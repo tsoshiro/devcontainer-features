@@ -1,13 +1,24 @@
-# Claude Code egress firewall
 
-外向き通信を許可ドメインだけに絞る。`NET_ADMIN` / `NET_RAW` は Feature が `capAdd` で付与し、`postStartCommand` で初期化される。
+# Claude Code egress firewall (claude-egress-firewall)
 
-## オプション
+外向き通信を許可ドメインだけに絞る。DNS もコンテナの resolver 宛だけに制限し (宛先無制限だと allowlist を迂回できる)、設定後に遮断側・許可側の両方を実測して検証する。検証に失敗したら非 0 で終了する fail closed。
 
-| Id | 型 | 既定値 | 説明 |
-| --- | --- | --- | --- |
-| `extraDomains` | string | `""` | 追加で許可するドメイン。カンマ区切り（例: `registry.npmjs.org,pypi.org`） |
-| `includeGithub` | boolean | `true` | GitHub 関連ドメインを許可する。`gh` でコンテナ内から PR を作る場合は必要 |
+## Example Usage
+
+```json
+"features": {
+    "ghcr.io/tsoshiro/devcontainer-features/claude-egress-firewall:1": {}
+}
+```
+
+## Options
+
+| Options Id | Description | Type | Default Value |
+|-----|-----|-----|-----|
+| extraDomains | 既定の allowlist に加えて許可するドメイン。カンマ区切り (例: registry.npmjs.org,pypi.org)。 | string | - |
+| includeGithub | GitHub 関連ドメイン (github.com, api.github.com, *.githubusercontent.com ほか) を許可する。gh でコンテナ内から PR を作る場合は必要。 | boolean | true |
+
+`NET_ADMIN` / `NET_RAW` は Feature が `capAdd` で付与し、`postStartCommand` で初期化される。取り込む側が `runArgs` を書く必要はない。
 
 既定の allowlist は `api.anthropic.com` / `sentry.io` / `platform.claude.com` / `claude.ai` / `claude.com` / `downloads.claude.ai`。生成結果は `/etc/claude-egress-firewall/domains` にある。
 
@@ -27,3 +38,7 @@
 | 検証に失敗してコンテナに入れない | 一時的な DNS 障害が多いのでまず再試行。駄目なら `SKIP_FIREWALL=1` を `containerEnv` か `docker run -e` で渡して起動し、調査する |
 | 途中まで動いていたのに通信が落ちた | 許可 IP は起動時の 1 回だけ解決している。CDN の IP ローテーションが原因なので `sudo /usr/local/bin/init-firewall.sh` を再実行する |
 | `WARN: 名前解決できなかったドメイン` | 起動は続行される。NXDOMAIN なら廃止されたドメインなので allowlist から外してよい |
+
+---
+
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/tsoshiro/devcontainer-features/blob/main/src/claude-egress-firewall/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
